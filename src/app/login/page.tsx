@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 export default function LoginPage() {
   const [phone, setPhone] = useState("");
@@ -30,8 +31,8 @@ export default function LoginPage() {
     <div className="flex min-h-[80vh] items-center justify-center px-4">
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <div className="text-center">
-          <h1 className="text-xl font-bold text-blue-900">Fish Distributor</h1>
-          <p className="text-sm text-gray-500">Admin login</p>
+          <Image src="/fish_icon.svg" alt="Fish Vendor" width={88} height={88} priority unoptimized className="mx-auto rounded-[22px] shadow-md" />
+          <p className="mt-3 text-sm text-gray-500">Admin login</p>
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium text-gray-700">Phone number</label>

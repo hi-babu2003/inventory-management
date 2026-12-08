@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Fish Vendor Tracker App Icon">
+  <defs>
+    <!-- Sky to Ocean Background Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#3FBDF7" />
+      <stop offset="55%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0C4E70" />
+    </linearGradient>
+
+    <!-- Sun Glow Gradient -->
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95" />
+      <stop offset="55%" stop-color="#FACC15" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#FACC15" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Fish Emblem Gradient -->
+    <linearGradient id="fishGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0C4E70" />
+    </linearGradient>
+
+    <!-- Badge Drop Shadow -->
+    <filter id="badgeShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#072D42" flood-opacity="0.28" />
+    </filter>
+
+    <!-- App Icon Squircle Clip -->
+    <clipPath id="iconClip">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#iconClip)">
+    <!-- Base Sky/Ocean Background -->
+    <rect width="512" height="512" fill="url(#bgGrad)" />
+
+    <!-- Subtle Sun & Halo (matching Login screen) -->
+    <circle cx="388" cy="116" r="88" fill="url(#sunGlow)" />
+    <circle cx="388" cy="116" r="38" fill="#FDE047" />
+
+    <!-- Soft Cloud Accent -->
+    <path d="M96 138c0-13 11-24 24-24 4 0 8 1 12 3 5-12 17-20 31-20 18 0 33 14 34 32 10 2 18 11 18 22 0 12-10 22-22 22H118c-12 0-22-10-22-22 0-5 2-10 5-13z"
+          fill="#FFFFFF" fill-opacity="0.22" />
+
+    <!-- Back Ocean Wave -->
+    <path d="M0 332 Q 128 292, 256 332 T 512 332 L 512 512 L 0 512 Z"
+          fill="#85D5FA" fill-opacity="0.30" />
+
+    <!-- Mid Ocean Wave -->
+    <path d="M0 374 Q 128 412, 256 374 T 512 374 L 512 512 L 0 512 Z"
+          fill="#38BDF8" fill-opacity="0.35" />
+
+    <!-- Front Deep Wave -->
+    <path d="M0 422 Q 128 388, 256 422 T 512 422 L 512 512 L 0 512 Z"
+          fill="#073B57" fill-opacity="0.45" />
+
+    <!-- Centered White Circular Badge (matching Login screen emblem) -->
+    <circle cx="256" cy="248" r="124" fill="#FFFFFF" filter="url(#badgeShadow)" />
+
+    <!-- Crisp Fish Silhouette -->
+    <g transform="translate(256, 248)">
+      <!-- Tail Fin -->
+      <path d="M 46 -6 C 72 -26, 86 -36, 92 -34 C 95 -32, 84 -10, 82 0 C 84 10, 95 32, 92 34 C 86 36, 72 26, 46 6 Z"
+            fill="url(#fishGrad)" />
+
+      <!-- Dorsal Fin -->
+      <path d="M -18 -34 C -8 -58, 18 -60, 32 -30 Z"
+            fill="#38BDF8" />
+
+      <!-- Bottom Fin -->
+      <path d="M -8 32 C 0 50, 18 50, 26 28 Z"
+            fill="#38BDF8" />
+
+      <!-- Main Fish Body -->
+      <path d="M -88 0 C -88 -28, -42 -44, 6 -36 C 36 -31, 54 -14, 60 0 C 54 14, 36 31, 6 36 C -42 44, -88 28, -88 0 Z"
+            fill="url(#fishGrad)" />
+
+      <!-- Subtle Gill Curve -->
+      <path d="M -30 -18 C -20 -6, -20 6, -30 18"
+            fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-opacity="0.85" />
+
+      <!-- Fish Eye -->
+      <circle cx="-54" cy="-7" r="7.5" fill="#FFFFFF" />
+      <circle cx="-55.5" cy="-7" r="3" fill="#0C4E70" />
+    </g>
+  </g>
+</svg>

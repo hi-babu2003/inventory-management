@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { parseVendorForm, errorResponse } from "@/lib/vendorForm";
 import { num } from "@/lib/apiError";
 
-type Balance = { vendorId: number; outstanding: number; overdue: boolean; nextDue: Date | null };
-
 // Per-vendor balance computed in SQL (one pass) instead of loading every sale + payment.
 const BALANCES = Prisma.sql`
   WITH sale_bal AS (
