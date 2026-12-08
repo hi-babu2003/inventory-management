@@ -5,10 +5,12 @@ type IncomingItem = { fishId: number; quantity: number; unitPrice: number };
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const limit = parseInt(searchParams.get("limit") || "50", 10);
+  const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") || "50", 10) || 50));
+  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10) || 1);
   const sales = await prisma.sale.findMany({
     orderBy: { createdAt: "desc" },
     take: limit,
+    skip: (page - 1) * limit,
     include: { vendor: true, items: { include: { fish: true } } },
   });
   return NextResponse.json(sales);

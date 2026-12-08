@@ -165,9 +165,9 @@ export default function NewSalePage() {
                   >
                     <Avatar name={v.name} photoUrl={v.photoUrl} />
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-1 truncate font-semibold text-gray-900">
-                        {v.isFavorite && <span className="text-amber-400">★</span>}
-                        {v.name}
+                      <p className="flex items-center gap-1 font-semibold text-gray-900">
+                        {v.isFavorite && <span className="shrink-0 text-amber-400">★</span>}
+                        <span className="truncate">{v.name}</span>
                       </p>
                       <p className="text-sm text-gray-500">{v.phone}</p>
                     </div>
@@ -386,7 +386,7 @@ export default function NewSalePage() {
       )}
 
       {cartItems.length > 0 && (
-        <div className="fixed bottom-16 left-0 right-0 z-30 border-t border-gray-200 bg-white p-4">
+        <div className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-0 right-0 z-30 border-t border-gray-200 bg-white p-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500">

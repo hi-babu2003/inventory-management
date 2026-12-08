@@ -3,7 +3,68 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import PageHeader from "@/components/PageHeader";
+import { compressImage } from "@/lib/image";
 import Loading from "@/components/Loading";
+
+function AccountSection() {
+  const [phone, setPhone] = useState("");
+  const [newPhone, setNewPhone] = useState("");
+  const [current, setCurrent] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/credentials").then((r) => r.json()).then((d) => setPhone(d.phone ?? ""));
+  }, []);
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setMsg(null);
+    if (newPassword && newPassword !== confirm) return setMsg({ ok: false, text: "Passwords do not match" });
+    setBusy(true);
+    const res = await fetch("/api/auth/credentials", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ currentPassword: current, newPhone, newPassword }),
+    });
+    const data = await res.json().catch(() => ({}));
+    setBusy(false);
+    if (!res.ok) return setMsg({ ok: false, text: data.error ?? "Failed" });
+    if (newPhone) setPhone(newPhone.replace(/\D/g, ""));
+    setNewPhone(""); setCurrent(""); setNewPassword(""); setConfirm("");
+    setMsg({ ok: true, text: "Login details updated" });
+  }
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/login";
+  }
+
+  const input = "w-full rounded-lg border border-gray-300 px-3 py-2.5";
+  return (
+    <div className="mt-4 space-y-4 px-4">
+      <form onSubmit={save} className="space-y-3 rounded-xl border border-gray-100 bg-white p-4">
+        <div>
+          <h2 className="font-semibold text-gray-800">Login details</h2>
+          <p className="text-xs text-gray-400">Login phone: {phone || "…"}. Leave a field blank to keep it unchanged.</p>
+        </div>
+        <input value={newPhone} onChange={(e) => setNewPhone(e.target.value)} inputMode="numeric" maxLength={10} placeholder="New phone number (10 digits)" className={input} />
+        <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" placeholder="New password (min 8)" className={input} />
+        <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" placeholder="Confirm new password" className={input} />
+        <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} required autoComplete="current-password" placeholder="Current password (required)" className={input} />
+        {msg && <p className={`text-sm ${msg.ok ? "text-green-700" : "text-red-600"}`}>{msg.text}</p>}
+        <button type="submit" disabled={busy} className="w-full rounded-xl bg-blue-800 py-3 font-semibold text-white disabled:opacity-50">
+          {busy ? "Updating…" : "Update login details"}
+        </button>
+      </form>
+      <button onClick={logout} className="w-full rounded-xl border border-red-200 bg-white py-3 font-semibold text-red-600 active:bg-red-50">
+        Log out
+      </button>
+    </div>
+  );
+}
 
 type Settings = {
   shopName: string;
@@ -95,10 +156,17 @@ export default function SettingsPage() {
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => {
-                const file = e.target.files?.[0] ?? null;
-                setQrImage(file);
-                setQrPreview(file ? URL.createObjectURL(file) : null);
+              onChange={async (e) => {
+                const raw = e.target.files?.[0];
+                e.target.value = "";
+                if (!raw) return;
+                try {
+                  const file = await compressImage(raw, 1024, 0.92); // QR needs to stay sharp
+                  setQrImage(file);
+                  setQrPreview(URL.createObjectURL(file));
+                } catch (err) {
+                  alert(err instanceof Error ? err.message : "Invalid image");
+                }
               }}
               className="w-full text-sm"
             />
@@ -116,6 +184,7 @@ export default function SettingsPage() {
           {saving ? "Saving…" : saved ? "Saved" : "Save Settings"}
         </button>
       </form>
+      <AccountSection />
     </div>
   );
 }

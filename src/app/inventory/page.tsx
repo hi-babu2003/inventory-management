@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import PageHeader from "@/components/PageHeader";
 import Loading from "@/components/Loading";
+import { compressImage } from "@/lib/image";
+import { usePagedList } from "@/lib/usePagedList";
 
 type Category = "SEA" | "RIVER" | "PRAWNS_CRAB";
 
@@ -33,31 +35,25 @@ const FILTERS: { key: string; label: string }[] = [
 ];
 
 export default function InventoryPage() {
-  const [fish, setFish] = useState<Fish[]>([]);
-  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("ALL");
   const [editing, setEditing] = useState<Fish | "new" | null>(null);
 
-  const load = () =>
-    fetch("/api/fish")
-      .then((r) => r.json())
-      .then((d) => {
-        setFish(d);
-        setLoading(false);
-      });
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  const totalStock = useMemo(() => Math.round(fish.reduce((s, f) => s + Math.max(0, f.stockQty), 0)), [fish]);
-  const lowStockCount = useMemo(() => fish.filter((f) => f.stockQty <= f.lowStockAt).length, [fish]);
-
-  const visible = fish.filter((f) => {
-    if (filter === "ALL") return true;
-    if (filter === "LOW") return f.stockQty <= f.lowStockAt;
-    return f.category === filter;
-  });
+  const {
+    items: visible,
+    summary,
+    total,
+    hasMore,
+    loading,
+    loadingMore,
+    error,
+    loadMore,
+    reload: load,
+  } = usePagedList<Fish, { totalStock: number; lowStockCount: number }>(
+    (offset, limit) => `/api/fish?limit=${limit}&offset=${offset}&category=${filter}`,
+    [filter],
+  );
+  const totalStock = summary?.totalStock ?? 0;
+  const lowStockCount = summary?.lowStockCount ?? 0;
 
   async function handleDelete(id: number) {
     if (!confirm("Remove this fish from inventory?")) return;
@@ -153,10 +149,24 @@ export default function InventoryPage() {
       </div>
       )}
 
-      {!loading && visible.length === 0 && <p className="text-center text-sm text-gray-400">No fish in this view.</p>}
+      {!loading && !error && visible.length === 0 && <p className="text-center text-sm text-gray-400">No fish in this view.</p>}
+      {error && (
+        <button onClick={() => load()} className="w-full rounded-lg bg-white py-2.5 text-sm text-red-600">
+          Could not load inventory. Tap to retry
+        </button>
+      )}
+      {hasMore && !loading && (
+        <button
+          onClick={loadMore}
+          disabled={loadingMore}
+          className="w-full rounded-xl border border-gray-200 bg-white py-3 text-sm font-medium text-blue-700 disabled:opacity-50"
+        >
+          {loadingMore ? "Loading…" : `Load more (${visible.length} of ${total})`}
+        </button>
+      )}
       </div>
 
-      <div className="fixed bottom-16 left-0 right-0 z-30 border-t border-gray-200 bg-white p-4">
+      <div className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-0 right-0 z-30 border-t border-gray-200 bg-white p-4">
         <button
           onClick={() => setEditing("new")}
           className="w-full rounded-xl bg-blue-800 py-3.5 text-base font-semibold text-white active:bg-blue-900"
@@ -236,12 +246,22 @@ function FishForm({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Photo</label>
+          <label className="mb-1 block text-sm font-medium text-gray-700">Photo{image ? " ✓ ready" : ""}</label>
           <input
             type="file"
             accept="image/*"
             capture="environment"
-            onChange={(e) => setImage(e.target.files?.[0] ?? null)}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              try {
+                setImage(await compressImage(f, 800, 0.82));
+              } catch (err) {
+                setImage(null);
+                alert(err instanceof Error ? err.message : "Invalid image");
+              }
+            }}
             className="w-full text-sm"
           />
         </div>

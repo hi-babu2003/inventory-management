@@ -56,6 +56,8 @@ model Vendor {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   sales          Sale[]
+
+  @@index([active, isFavorite])
 }
 
 model Sale {
@@ -69,6 +71,10 @@ model Sale {
   createdAt    DateTime   @default(now())
   items        SaleItem[]
   payments     Payment[]
+
+  @@index([vendorId])
+  @@index([createdAt])
+  @@index([creditAmount])
 }
 
 model SaleItem {
@@ -80,6 +86,9 @@ model SaleItem {
   quantity  Float
   unitPrice Float
   subtotal  Float
+
+  @@index([saleId])
+  @@index([fishId])
 }
 
 model Payment {
@@ -90,4 +99,16 @@ model Payment {
   method   String   @default("CASH")
   paidAt   DateTime @default(now())
   note     String?
+
+  @@index([saleId])
+  @@index([paidAt])
+}
+
+model Admin {
+  id             Int       @id @default(1)
+  phone          String
+  passwordHash   String
+  failedAttempts Int       @default(0)
+  lockedUntil    DateTime?
+  updatedAt      DateTime  @updatedAt
 }

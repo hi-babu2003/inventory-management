@@ -6,6 +6,7 @@ import PageHeader from "@/components/PageHeader";
 import Loading from "@/components/Loading";
 import Avatar from "@/components/Avatar";
 import VendorForm from "@/components/VendorForm";
+import { usePagedList } from "@/lib/usePagedList";
 
 type Vendor = {
   id: number;
@@ -26,23 +27,33 @@ const FILTERS = [
 ];
 
 export default function VendorsPage() {
-  const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
+  const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("ALL");
 
-  const load = () =>
-    fetch("/api/vendors")
-      .then((r) => r.json())
-      .then((d) => {
-        setVendors(d);
-        setLoading(false);
-      });
-
+  // wait for a pause in typing before asking the server
   useEffect(() => {
-    load();
-  }, []);
+    const t = setTimeout(() => setSearch(searchInput.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchInput]);
+
+  const {
+    items: vendors,
+    setItems: setVendors,
+    total,
+    summary,
+    hasMore,
+    loading,
+    loadingMore,
+    error,
+    loadMore,
+    reload: load,
+  } = usePagedList<Vendor, { totalPending: number; vendorCount: number }>(
+    (offset, limit) =>
+      `/api/vendors?limit=${limit}&offset=${offset}&status=${filter}&q=${encodeURIComponent(search)}`,
+    [search, filter],
+  );
 
   async function toggleFav(v: Vendor) {
     setVendors((prev) =>
@@ -58,14 +69,7 @@ export default function VendorsPage() {
     if (!res.ok) load();
   }
 
-  const totalPending = vendors.reduce((s, v) => s + v.outstanding, 0);
-
-  const visible = vendors.filter((v) => {
-    if (search && !v.name.toLowerCase().includes(search.toLowerCase())) return false;
-    if (filter === "PENDING") return v.outstanding > 0;
-    if (filter === "CLEARED") return v.outstanding <= 0;
-    return true;
-  });
+  const visible = vendors;
 
   return (
     <div className="space-y-4 pb-28">
@@ -73,8 +77,8 @@ export default function VendorsPage() {
 
       <div className="mt-4 space-y-4 px-4">
       <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
         placeholder="Search vendor or shop name"
         className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5"
       />
@@ -88,11 +92,11 @@ export default function VendorsPage() {
       <div className="grid grid-cols-2 gap-3">
         <div className="rounded-xl border border-gray-100 bg-white p-4">
           <p className="text-xs text-gray-500">Total pending</p>
-          <p className="text-2xl font-bold text-orange-600">₹{totalPending.toLocaleString("en-IN")}</p>
+          <p className="text-2xl font-bold text-orange-600">{summary ? `₹${summary.totalPending.toLocaleString("en-IN")}` : "—"}</p>
         </div>
         <div className="rounded-xl border border-gray-100 bg-white p-4">
           <p className="text-xs text-gray-500">Vendors</p>
-          <p className="text-2xl font-bold text-gray-900">{vendors.length}</p>
+          <p className="text-2xl font-bold text-gray-900">{summary ? summary.vendorCount : "—"}</p>
         </div>
       </div>
 
@@ -161,10 +165,24 @@ export default function VendorsPage() {
       </ul>
       )}
 
-      {!loading && visible.length === 0 && <p className="text-center text-sm text-gray-400">No vendors in this view.</p>}
+      {!loading && !error && visible.length === 0 && <p className="text-center text-sm text-gray-400">No vendors in this view.</p>}
+      {error && (
+        <button onClick={() => load()} className="w-full rounded-lg bg-white py-2.5 text-sm text-red-600">
+          Could not load vendors. Tap to retry
+        </button>
+      )}
+      {hasMore && !loading && (
+        <button
+          onClick={loadMore}
+          disabled={loadingMore}
+          className="w-full rounded-xl border border-gray-200 bg-white py-3 text-sm font-medium text-blue-700 disabled:opacity-50"
+        >
+          {loadingMore ? "Loading…" : `Load more (${visible.length} of ${total})`}
+        </button>
+      )}
       </div>
 
-      <div className="fixed bottom-16 left-0 right-0 z-30 border-t border-gray-200 bg-white p-4">
+      <div className="fixed bottom-[calc(72px+env(safe-area-inset-bottom))] left-0 right-0 z-30 border-t border-gray-200 bg-white p-4">
         <button
           onClick={() => setAdding(true)}
           className="w-full rounded-xl bg-blue-800 py-3.5 text-base font-semibold text-white active:bg-blue-900"
